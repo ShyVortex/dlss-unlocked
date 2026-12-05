@@ -1574,6 +1574,7 @@ jobs:
           ## 🎮 Supported GPUs
           - **NVIDIA GeForce RTX 20xx / 30xx (Turing & Ampere)**: Enabled by default with hardware-accelerated native DLSS MFG (`dlssg_sm86`).
           - **NVIDIA GeForce RTX 40xx (Ada Lovelace)**: Enabled by default with the RTX 40 MFG unlock (up to 6X); multiplier ceiling and FG preset in the DLSS Multi-Frame Generation (MFG) section.
+          - **AMD Radeon RX / Intel ARC (any gen)**: Supported via the Intel XeMFG Unlocker (up to 6X) and DLSS Enabler headless (also up to 6x); multiplier ceiling can be controlled by the user.
 
           ## 📜 Credits
           - **OptiScaler NR Pre-SR MFG** by ShyVortex: https://github.com/ShyVortex/OptiScaler-NR-PreSR-MFG

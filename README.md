@@ -72,6 +72,7 @@ Get the latest release from the **[Releases](../../releases)** page.
 
 - **NVIDIA GeForce RTX 20xx / 30xx (Turing & Ampere):** Enabled out of the box with the bundled `dlssg_sm86` native MFG unlocker. Optional: faster DLSS Super Resolution / Ray Reconstruction through the unlocker's INT8 kernels (the SR / RR acceleration files above).
 - **NVIDIA GeForce RTX 40xx (Ada Lovelace):** Enabled out of the box with the RTX 40 MFG unlock (up to 6X); the multiplier ceiling and FG preset are in the DLSS Multi-Frame Generation (MFG) overlay section.
+- **AMD Radeon RX / Intel ARC (any gen):** Supported via the Intel XeMFG Unlocker (up to 6X) and DLSS Enabler headless (also up to 6x); multiplier ceiling can be controlled by the user.
 
 ---
 
