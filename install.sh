@@ -14,6 +14,8 @@ Options:
   --proxy NAME                 DLL name OptiScaler is installed as: dxgi (default), version, winmm,
                                dbghelp, d3d12, wininet or winhttp
   --repatch                    Also install the patched REFramework as dinput8.dll (RE Engine games)
+  --sr-rr                      Also install the RTX 20/30 DLSS SR / RR acceleration files (~186 MB,
+                               untested on Linux; pick a mode in the OptiScaler menu to use them)
   --reset-config               Overwrite an existing OptiScaler.ini (kept by default on upgrade)
 EOF
 }
@@ -24,11 +26,12 @@ die() { echo "error: $*" >&2; exit 1; }
 [ $# -ge 2 ] || { usage >&2; exit 1; }
 
 cmd=$1; game=$2; shift 2
-proxy=dxgi; repatch=0; reset=0
+proxy=dxgi; repatch=0; srrr=0; reset=0
 while [ $# -gt 0 ]; do
     case $1 in
         --proxy) [ $# -ge 2 ] || die "--proxy needs a value"; proxy=$2; shift ;;
         --repatch) repatch=1 ;;
+        --sr-rr) srrr=1 ;;
         --reset-config) reset=1 ;;
         *) die "unknown option: $1" ;;
     esac
@@ -76,6 +79,8 @@ while IFS= read -r -d '' path; do
         dxgi.dll) dest=$proxy.dll ;;
         REPatch/dinput8.dll) [ $repatch = 1 ] || continue; dest=dinput8.dll ;;
         REPatch/*) continue ;;
+        OptiScaler/dlssg_sm86/dlssg_sm86/sr/*|OptiScaler/dlssg_sm86/dlssg_sm86/rr/*)
+            [ $srrr = 1 ] || continue; dest=$rel ;;
         *) dest=$rel ;;
     esac
     echo "$dest" >>"$new"

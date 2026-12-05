@@ -51,7 +51,7 @@ Get the latest release from the **[Releases](../../releases)** page.
    bash install.sh upgrade /path/to/game/bin/x64      # after downloading a newer zip (keeps your OptiScaler.ini)
    bash install.sh uninstall /path/to/game/bin/x64    # removes everything and restores backed-up files
    ```
-   Options: `--proxy dxgi|version|winmm|dbghelp|d3d12|wininet|winhttp` (default `dxgi`), `--repatch` (installs the patched REFramework as `dinput8.dll`), `--reset-config` (overwrite `OptiScaler.ini`). The script prints the matching Steam launch options when done.
+   Options: `--proxy dxgi|version|winmm|dbghelp|d3d12|wininet|winhttp` (default `dxgi`), `--repatch` (installs the patched REFramework as `dinput8.dll`), `--sr-rr` (also installs the RTX 20/30 DLSS SR / RR acceleration files, ~186 MB, untested on Linux), `--reset-config` (overwrite `OptiScaler.ini`). The script prints the matching Steam launch options when done.
 
    **Manual alternative (any OS):** extract the contents directly into your game's executable folder alongside the main game `.exe`:
    - **Root folder:** `dxgi.dll` *(rename to `version.dll` if using ReShade)*, `OptiScaler.ini`, `nvngx.dll_dlssnr.dll`, `nvngx_dlssnr.dll` (patched DLSS-NR)

@@ -95,6 +95,9 @@ Install
                                     (default: dxgi, see "CHOOSING THE DLL NAME")
        --repatch                    Also install the patched REFramework as
                                     dinput8.dll (Capcom / RE Engine games)
+       --sr-rr                      Also install the RTX 20/30 DLSS SR / RR
+                                    acceleration files (~186 MB, untested on
+                                    Linux; left out by default)
        --reset-config               Replace an existing OptiScaler.ini
 
 4. Set the Steam launch options the script prints. With the default dxgi.dll
