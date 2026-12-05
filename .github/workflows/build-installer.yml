@@ -63,7 +63,6 @@ env:
   ORIGINAL_STREAMLINE_DLSSNR_URL: "https://www.dropbox.com/scl/fi/77w2lo8dm7inwboafznos/nvngx_dlssnr_original.dll?rlkey=kuvg1yt7qi89kri3o4wyjhwgd&st=uwov3buy&dl=1"
   STREAMLINE_DLSS_NR_URL: "https://files.catbox.moe/sckb7i.dll"   # sl.dlss_nr.dll
   DLSSG_SM86_DEFAULT_SOURCE: "https://github.com/sdli1995/dlssg_for_sm86"
-  ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: "true"
 
 jobs:
   check-versions:
@@ -86,7 +85,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
       with:
         fetch-depth: 0
 
@@ -467,7 +466,7 @@ jobs:
     steps:
     - name: Checkout repository
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Setup 7-Zip
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
@@ -475,7 +474,7 @@ jobs:
 
     - name: Cache OptiScaler download
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: cache-optiscaler
       with:
         path: |
@@ -753,7 +752,7 @@ jobs:
 
     - name: Cache NVIDIA Streamline
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: cache-streamline
       with:
         path: Dll version/streamline
@@ -879,7 +878,7 @@ jobs:
 
     - name: Cache patched nvngx_dlssnr.dll
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: cache-dlssnr
       with:
         path: Dll version/nvngx_dlssnr.dll
@@ -992,7 +991,7 @@ jobs:
 
     - name: Cache dlssg_sm86 files
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       id: cache-dlssg-sm86
       with:
         # v5: also caches the RTX 20/30 SR / RR add-on (Dll version/dlssg_sm86_srrr, sdli1995 0.4.3+)
@@ -1284,7 +1283,7 @@ jobs:
 
     - name: Setup Inno Setup
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
-      uses: Minionguyjpro/Inno-Setup-Action@v1.2.7
+      uses: Minionguyjpro/Inno-Setup-Action@v1.2.9
       with:
         path: "DLSS unlocked.iss"
 
@@ -1504,7 +1503,7 @@ jobs:
 
     - name: Upload standalone zip archive
       if: success() && ((matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true'))
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: dlss-unlocked-standalone-${{ matrix.build_type }}-${{ steps.release_meta.outputs.effective_tag }}
         path: Output/*.zip
@@ -1512,7 +1511,7 @@ jobs:
 
     - name: Upload setup installer executable
       if: success() && ((matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true'))
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
         name: dlss-unlocked-setup-${{ matrix.build_type }}-${{ steps.release_meta.outputs.effective_tag }}
         path: Output/*.exe
@@ -1520,7 +1519,7 @@ jobs:
 
     - name: Create release
       if: needs.check-versions.outputs.should_release == 'true' && ((matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true'))
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
         tag_name: ${{ steps.release_meta.outputs.effective_tag }}
         name: ${{ steps.release_meta.outputs.release_title }}
