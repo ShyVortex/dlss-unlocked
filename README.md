@@ -66,6 +66,12 @@ Get the latest release from the **[Releases](../../releases)** page.
    WINEDLLOVERRIDES="dxgi=n,b" PROTON_ENABLE_NVAPI=1 PROTON_NVIDIA_NVCUDA=1 %command%
    ```
 
+### Option C: Core Package (`.zip`) — Main Files Only
+1. Download `dlss-unlocked-core-*.zip`. It contains only the main DLL (`dxgi.dll`) and the configuration file (`OptiScaler.ini`).
+2. Extract and replace those files into your game's executable folder alongside the main game `.exe`.
+> [!WARNING]
+> From time to time, other files are changed as well, like Streamline DLLs, Neural Rendering components, MFG Unlockers etc.  
+> In that case, updating via Option A or B is more optimal and recommended as you can avoid running into issues.
 ---
 
 ## 🎮 Supported GPUs
