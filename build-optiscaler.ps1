@@ -61,7 +61,7 @@ if ($OptiScalerPath -eq "" -or $DownloadLatest) {
         }
 
         $asset = $release.assets | Where-Object {
-            $_.name -match "OptiScaler.*\.zip$" -or $_.name -match "OptiScaler.*\.7z$"
+            ($_.name -match "OptiScaler.*\.zip$" -or $_.name -match "OptiScaler.*\.7z$") -and $_.name -notmatch "addon"
         } | Select-Object -First 1
 
         if (-not $asset) {

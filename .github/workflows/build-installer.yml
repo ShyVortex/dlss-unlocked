@@ -144,7 +144,7 @@ jobs:
         function Get-AssetDownloadUrl {
             param($release)
             $asset = $release.assets | Where-Object {
-                $_.name -match "OptiScaler.*\.zip$" -or $_.name -match "OptiScaler.*\.7z$"
+                ($_.name -match "OptiScaler.*\.zip$" -or $_.name -match "OptiScaler.*\.7z$") -and $_.name -notmatch "addon"
             } | Select-Object -First 1
 
             if (-not $asset) {
@@ -557,7 +557,7 @@ jobs:
                 }
             }
             if ($targetRel) {
-                $targetAsset = $targetRel.assets | Where-Object { $_.name -match "OptiScaler.*\.zip$" -or $_.name -match "OptiScaler.*\.7z$" } | Select-Object -First 1
+                $targetAsset = $targetRel.assets | Where-Object { ($_.name -match "OptiScaler.*\.zip$" -or $_.name -match "OptiScaler.*\.7z$") -and $_.name -notmatch "addon" } | Select-Object -First 1
                 if ($targetAsset) {
                     $downloadUrl = $targetAsset.browser_download_url
                     $version = $targetRel.tag_name
