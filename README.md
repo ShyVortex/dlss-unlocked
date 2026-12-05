@@ -30,7 +30,7 @@ Unlock **DLSS 3 Frame Generation (DLSS-G)**, **Multi-Frame Generation (MFG: 2X, 
 - **DLSS-G Frame Generation Bridge:** Seamlessly translates NVIDIA Streamline DLSS-G calls to native DLSS Frame Generation, Xe Frame Generation, or AMD FidelityFX FSR 3.1 Frame Generation via OptiScaler.
 - **Neural Rendering (DLSS-NR & Pre-SR Multipass):** Full support for my OptiScaler-NR-PreSR-MFG backend (based on wilsjo2), preserving native SM75/SM86 MFG unlocking, pre-SR multipass neural rendering, improved DLSS 5 compatibility, and forwarder.
 - **Linux / Proton Support:** Clean modular layout without recursive driver deadlocks.
-- **Dual Release Format:** All-in-one automated Setup installer (`.exe`) and clean standalone manual archive (`.zip`).
+- **Release Formats:** All-in-one automated Setup installer (`.exe`), clean standalone manual archive (`.zip`), and a core archive (`dlss-unlocked-core-*.zip`) with only `dxgi.dll` and `OptiScaler.ini` for quick updates.
 
 ---
 
@@ -81,7 +81,7 @@ Get the latest release from the **[Releases](../../releases)** page.
 This repository automatically tracks and synchronizes with upstream [OptiScaler-NR-PreSR-MFG](https://github.com/ShyVortex/OptiScaler-NR-PreSR-MFG):
 1. Checks for new releases every 3 hours.
 2. Packages the latest upscaler binaries, neural rendering forwarders, and companion libraries.
-3. Automatically builds and publishes both `.exe` installer and `.zip` standalone manual packages on new releases.
+3. Automatically builds and publishes the `.exe` installer, the `.zip` standalone manual package and the `.zip` core package (`dxgi.dll` + `OptiScaler.ini`) on new releases.
 
 ---
 

@@ -1464,6 +1464,33 @@ jobs:
         Write-Host "Created OptiScaler_DLSSNR monolithic standalone zip: $zipOutputPath"
         Get-Item $fullZipOutputPath | Format-List Name, Length
 
+        # Core package: only the main files (dxgi.dll + OptiScaler.ini), for users who
+        # already have the companion modules installed and just want to update OptiScaler
+        $coreZipDir = "$env:TEMP\core_package"
+        if (Test-Path $coreZipDir) { Remove-Item -Path $coreZipDir -Recurse -Force }
+        New-Item -ItemType Directory -Path $coreZipDir -Force
+        foreach ($coreFile in @("dxgi.dll", "OptiScaler.ini")) {
+            $coreSource = Join-Path $manualZipDir $coreFile
+            if (!(Test-Path $coreSource)) {
+                Write-Error "Core package: $coreFile missing from the standalone package"
+                exit 1
+            }
+            Copy-Item -Path $coreSource -Destination $coreZipDir -Force
+        }
+
+        $fullCoreZipOutputPath = Join-Path $workspacePath "Output\dlss-unlocked-core-$effectiveTag.zip"
+        if (Test-Path $fullCoreZipOutputPath) { Remove-Item $fullCoreZipOutputPath -Force }
+
+        Push-Location $coreZipDir
+        try {
+            & 7z a -tzip "$fullCoreZipOutputPath" *
+        } finally {
+            Pop-Location
+        }
+
+        Write-Host "Created core zip: Output\dlss-unlocked-core-$effectiveTag.zip"
+        Get-Item $fullCoreZipOutputPath | Format-List Name, Length
+
     - name: Get current date
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
       id: date
@@ -1475,7 +1502,8 @@ jobs:
       run: |
         Write-Host "=== Verifying Generated Artifacts (${{ matrix.build_type }}) ==="
         $exeFiles = Get-ChildItem -Path "Output" -Filter "*.exe" -File
-        $zipFiles = Get-ChildItem -Path "Output" -Filter "*.zip" -File
+        $zipFiles = Get-ChildItem -Path "Output" -Filter "dlss-unlocked-standalone-*.zip" -File
+        $coreZipFiles = Get-ChildItem -Path "Output" -Filter "dlss-unlocked-core-*.zip" -File
 
         $hasError = $false
         if ($exeFiles.Count -eq 0) {
@@ -1496,6 +1524,15 @@ jobs:
             }
         }
 
+        if ($coreZipFiles.Count -eq 0) {
+            Write-Error "Verification failed: No core .zip produced in Output/"
+            $hasError = $true
+        } else {
+            foreach ($f in $coreZipFiles) {
+                Write-Host "[OK] Core archive: $($f.Name) ($([math]::Round($f.Length / 1MB, 2)) MB)"
+            }
+        }
+
         if ($hasError) {
             exit 1
         }
@@ -1506,7 +1543,15 @@ jobs:
       uses: actions/upload-artifact@v6
       with:
         name: dlss-unlocked-standalone-${{ matrix.build_type }}-${{ steps.release_meta.outputs.effective_tag }}
-        path: Output/*.zip
+        path: Output/dlss-unlocked-standalone-*.zip
+        retention-days: 30
+
+    - name: Upload core zip archive
+      if: success() && ((matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true'))
+      uses: actions/upload-artifact@v6
+      with:
+        name: dlss-unlocked-core-${{ matrix.build_type }}-${{ steps.release_meta.outputs.effective_tag }}
+        path: Output/dlss-unlocked-core-*.zip
         retention-days: 30
 
     - name: Upload setup installer executable
@@ -1529,6 +1574,7 @@ jobs:
           ## 📦 What's Included
           - **Automated Setup (`.exe`)**: `dlss-unlocked-setup-${{ steps.release_meta.outputs.effective_tag }}.exe` — All-in-one installer that configures and deploys `dxgi.dll` (or `version.dll`), OptiScaler-NR-PreSR-MFG, native Turing/Ampere DLSS MFG (`dlssg_sm86`), DLSS Enabler companion, DLSSG-to-FSR3, NVIDIA Streamline 2.14.16, and NVIDIA runtime components.
           - **Standalone Archive (`.zip`)**: `dlss-unlocked-standalone-${{ steps.release_meta.outputs.effective_tag }}.zip` — Contains standalone `dxgi.dll` (rename to `version.dll` if using ReShade), `OptiScaler.ini`, `nvngx.dll_dlssnr.dll`, patched `nvngx_dlssnr.dll`, `OptiScaler/dlssg_sm86/` native MFG unlocker (with the optional RTX 20/30 DLSS SR / RR acceleration files in `OptiScaler/dlssg_sm86/dlssg_sm86/sr` and `rr`), and companion modules.
+          - **Core Archive (`.zip`)**: `dlss-unlocked-core-${{ steps.release_meta.outputs.effective_tag }}.zip` — Only the main files, `dxgi.dll` and `OptiScaler.ini`, for updating an existing installation without re-downloading the companion modules.
           - **Native DLSS MFG Default**: Out of the box, the DLSS MFG unlocker is on (`MfgUnlock=true`, `MfgUnlocker=auto`): OptiScaler detects the GPU and starts the RTX 40 (Ada) unlock on RTX 40 series cards or the `dlssg_sm86` unlocker on RTX 20 and 30 series cards. Both are configured in the **DLSS Multi-Frame Generation (MFG)** section of the in-game overlay.
           - **OptiScaler Version**: `${{ matrix.build_type == 'nightly' && needs.check-versions.outputs.nightly_version || needs.check-versions.outputs.latest_version }}` (${{ matrix.build_type }})
           - **NVIDIA Streamline 2.14.16**: Pre-configured for DLSS 5 & MFG support (`OptiScaler/streamline/`)

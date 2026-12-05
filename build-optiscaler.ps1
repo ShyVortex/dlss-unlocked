@@ -696,6 +696,33 @@ if ($CreateStandaloneZip) {
         Compress-Archive -Path "$manualZipDir\*" -DestinationPath $fullZipOutputPath -Force
     }
     Write-Host "Standalone zip created at: $zipOutputPath" -ForegroundColor Green
+
+    # Core package: only the main files (dxgi.dll + OptiScaler.ini), for users who
+    # already have the companion modules installed and just want to update OptiScaler
+    $coreZipDir = Join-Path $TempDir "core_package"
+    if (Test-Path $coreZipDir) { Remove-Item -Path $coreZipDir -Recurse -Force }
+    New-Item -ItemType Directory -Path $coreZipDir | Out-Null
+    foreach ($coreFile in @("dxgi.dll", "OptiScaler.ini")) {
+        $coreSource = Join-Path $manualZipDir $coreFile
+        if (!(Test-Path $coreSource)) { throw "Core package: $coreFile missing from the standalone package" }
+        Copy-Item -Path $coreSource -Destination $coreZipDir -Force
+    }
+
+    $coreZipOutputPath = "Output\dlss-unlocked-core-$effectiveTag.zip"
+    $fullCoreZipOutputPath = Join-Path $workspacePath $coreZipOutputPath
+    if (Test-Path $fullCoreZipOutputPath) { Remove-Item $fullCoreZipOutputPath -Force }
+
+    if ($7zCmd) {
+        Push-Location $coreZipDir
+        try {
+            & 7z a -tzip "$fullCoreZipOutputPath" *
+        } finally {
+            Pop-Location
+        }
+    } else {
+        Compress-Archive -Path "$coreZipDir\*" -DestinationPath $fullCoreZipOutputPath -Force
+    }
+    Write-Host "Core zip created at: $coreZipOutputPath" -ForegroundColor Green
 }
 
 Write-Host ""
