@@ -972,7 +972,7 @@ jobs:
         }
 
         if (-not $zipUrl) {
-            $tagToUse = if ($releaseTag) { $releaseTag } else { "0.4.2" }
+            $tagToUse = if ($releaseTag) { $releaseTag } else { "0.4.3" }
             $zipUrl = "https://github.com/$repo/releases/download/$tagToUse/dlssg-release-$tagToUse-x64.zip"
         }
 
@@ -995,10 +995,13 @@ jobs:
       uses: actions/cache@v4
       id: cache-dlssg-sm86
       with:
-        path: Dll version/dlssg_sm86
-        key: dlssg-sm86-v4-${{ steps.dlssg-check.outputs.repo_key }}-${{ steps.dlssg-check.outputs.hash }}
+        # v5: also caches the RTX 20/30 SR / RR add-on (Dll version/dlssg_sm86_srrr, sdli1995 0.4.3+)
+        path: |
+          Dll version/dlssg_sm86
+          Dll version/dlssg_sm86_srrr
+        key: dlssg-sm86-v5-${{ steps.dlssg-check.outputs.repo_key }}-${{ steps.dlssg-check.outputs.hash }}
         restore-keys: |
-          dlssg-sm86-v4-${{ steps.dlssg-check.outputs.repo_key }}-
+          dlssg-sm86-v5-${{ steps.dlssg-check.outputs.repo_key }}-
 
     - name: Download and bundle dlssg_sm86 (Turing/Ampere MFG unlocker)
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
@@ -1021,13 +1024,16 @@ jobs:
         $backendPath = Join-Path $modularDir "backend\sm86_backend.dll"
         $kernelsPath = Join-Path $modularDir "kernels\fg_kernels.dll"
         $runtimePath = Join-Path $modularDir "runtime\nvngx_dlssg.dll"
+        # Written once the SR / RR add-on was looked for in this release (found or not)
+        $srrrMarker = Join-Path $dlssgDir ".srrr_staged"
 
         $cacheHit = "${{ steps.cache-dlssg-sm86.outputs.cache-hit }}" -eq "true"
         $filesExist = (Test-Path $dllPath) -and
                       (Test-Path $iniPath) -and
                       (Test-Path $backendPath) -and
                       (Test-Path $kernelsPath) -and
-                      (Test-Path $runtimePath)
+                      (Test-Path $runtimePath) -and
+                      (Test-Path $srrrMarker)
         $hashMatches = ($localHash -and $remoteHash -and ($localHash -eq $remoteHash))
         $repoMatches = ($localRepo -eq $dlssgRepo)
 
@@ -1116,6 +1122,11 @@ jobs:
                 throw "Modular folder dlssg_sm86 not found in extracted package!"
             }
 
+            # RTX 20/30 DLSS SR / RR acceleration files (sdli1995 0.4.3+): staged apart for the optional installer
+            # component and the standalone zip, each checked against the release manifest.json
+            & .\tools\Stage-DlssgSm86SrRr.ps1 -ReleaseRoot $tempExtract -Destination "Dll version\dlssg_sm86_srrr"
+            Set-Content -Path $srrrMarker -Value "checked" -Encoding ASCII
+
             Remove-Item -Path $tempExtract -Recurse -Force
 
             # Save remote hash and source repo
@@ -1132,7 +1143,7 @@ jobs:
             )
             $checksumContent = $checksumLines -join "`r`n"
             Set-Content -Path (Join-Path $dlssgDir "checksums.sha256") -Value $checksumContent -Encoding ASCII
-            Write-Host "Updated dlssg_sm86 0.4.2 modular files from $dlssgRepo (Hash: $remoteHash)."
+            Write-Host "Updated dlssg_sm86 modular files from $dlssgRepo (Hash: $remoteHash)."
             Write-Host "Checksums:"
             Write-Host $checksumContent
         }
@@ -1389,6 +1400,14 @@ jobs:
             Write-Host "Copied dlssg_sm86 files to standalone archive OptiScaler/dlssg_sm86"
         }
 
+        # RTX 20/30 DLSS SR / RR acceleration files (sdli1995 0.4.3+), when the release had them
+        if (Test-Path "Dll version\dlssg_sm86_srrr") {
+            $srrrSubDir = Join-Path $dlssgSm86SubDir "dlssg_sm86"
+            New-Item -ItemType Directory -Path $srrrSubDir -Force | Out-Null
+            Copy-Item -Path "Dll version\dlssg_sm86_srrr\*" -Destination $srrrSubDir -Recurse -Force
+            Write-Host "Copied dlssg_sm86 SR / RR add-on to standalone archive OptiScaler/dlssg_sm86/dlssg_sm86"
+        }
+
         # 3. Licenses folder
         $licensesSubDir = Join-Path $manualZipDir "Licenses"
         New-Item -ItemType Directory -Path $licensesSubDir -Force | Out-Null
@@ -1510,7 +1529,7 @@ jobs:
 
           ## 📦 What's Included
           - **Automated Setup (`.exe`)**: `dlss-unlocked-setup-${{ steps.release_meta.outputs.effective_tag }}.exe` — All-in-one installer that configures and deploys `dxgi.dll` (or `version.dll`), OptiScaler-NR-PreSR-MFG, native Turing/Ampere DLSS MFG (`dlssg_sm86`), DLSS Enabler companion, DLSSG-to-FSR3, NVIDIA Streamline 2.14.16, and NVIDIA runtime components.
-          - **Standalone Archive (`.zip`)**: `dlss-unlocked-standalone-${{ steps.release_meta.outputs.effective_tag }}.zip` — Contains standalone `dxgi.dll` (rename to `version.dll` if using ReShade), `OptiScaler.ini`, `nvngx.dll_dlssnr.dll`, patched `nvngx_dlssnr.dll`, `OptiScaler/dlssg_sm86/` native MFG unlocker, and companion modules.
+          - **Standalone Archive (`.zip`)**: `dlss-unlocked-standalone-${{ steps.release_meta.outputs.effective_tag }}.zip` — Contains standalone `dxgi.dll` (rename to `version.dll` if using ReShade), `OptiScaler.ini`, `nvngx.dll_dlssnr.dll`, patched `nvngx_dlssnr.dll`, `OptiScaler/dlssg_sm86/` native MFG unlocker (with the optional RTX 20/30 DLSS SR / RR acceleration files in `OptiScaler/dlssg_sm86/dlssg_sm86/sr` and `rr`), and companion modules.
           - **Native DLSS MFG Default**: Out of the box, the DLSS MFG unlocker is on (`MfgUnlock=true`, `MfgUnlocker=auto`): OptiScaler detects the GPU and starts the RTX 40 (Ada) unlock on RTX 40 series cards or the `dlssg_sm86` unlocker on RTX 20 and 30 series cards. Both are configured in the **DLSS Multi-Frame Generation (MFG)** section of the in-game overlay.
           - **OptiScaler Version**: `${{ matrix.build_type == 'nightly' && needs.check-versions.outputs.nightly_version || needs.check-versions.outputs.latest_version }}` (${{ matrix.build_type }})
           - **NVIDIA Streamline 2.14.16**: Pre-configured for DLSS 5 & MFG support (`OptiScaler/streamline/`)

@@ -57,6 +57,7 @@ Get the latest release from the **[Releases](../../releases)** page.
    - **Root folder:** `dxgi.dll` *(rename to `version.dll` if using ReShade)*, `OptiScaler.ini`, `nvngx.dll_dlssnr.dll`, `nvngx_dlssnr.dll` (patched DLSS-NR)
    - **`OptiScaler/` folder:** Companion modules (`dlss-enabler-headless.dll`, `nvsmooth30.dll`, `dlssg_to_fsr3_amd_is_better.dll`, `nvngx.ini`, FidelityFX, XeSS, registry bypasses)
    - **`OptiScaler/dlssg_sm86/` folder:** Native Turing/Ampere MFG unlocker (`dlssg_sm86.dll`, `dlssg_sm86.ini`, `THIRD_PARTY_NOTICES.txt`, and modular runtime)
+   - **`OptiScaler/dlssg_sm86/dlssg_sm86/sr/` and `rr/` folders:** RTX 20/30 DLSS Super Resolution / Ray Reconstruction acceleration files (~186 MB, NVIDIA DLSS snippets + INT8 kernels). They do nothing until you pick a mode under **DLSS SR / RR Acceleration** in the overlay; leave them out on other GPUs. In the Windows installer they are the optional *RTX 20/30 DLSS SR / RR acceleration* component.
    - **`OptiScaler/streamline/` folder:** NVIDIA Streamline 2.14.16 runtime files
    - **`REPatch/` folder:** Patched REFramework (`dinput8.dll`) designed to address XeFG issues and stutters in Capcom / RE Engine titles
    - **`Licenses/` folder:** Official licenses for NVIDIA Streamline, AMD FidelityFX, Intel XeSS, REFramework (MIT), third-party libraries, and legal disclaimers
@@ -69,7 +70,7 @@ Get the latest release from the **[Releases](../../releases)** page.
 
 ## 🎮 Supported GPUs
 
-- **NVIDIA GeForce RTX 20xx / 30xx (Turing & Ampere):** Enabled out of the box with the bundled `dlssg_sm86` native MFG unlocker.
+- **NVIDIA GeForce RTX 20xx / 30xx (Turing & Ampere):** Enabled out of the box with the bundled `dlssg_sm86` native MFG unlocker. Optional: faster DLSS Super Resolution / Ray Reconstruction through the unlocker's INT8 kernels (the SR / RR acceleration files above).
 - **NVIDIA GeForce RTX 40xx (Ada Lovelace):** Enabled out of the box with the RTX 40 MFG unlock (up to 6X); the multiplier ceiling and FG preset are in the DLSS Multi-Frame Generation (MFG) overlay section.
 
 ---

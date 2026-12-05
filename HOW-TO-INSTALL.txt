@@ -21,6 +21,13 @@ WHAT IS IN THIS ARCHIVE
   OptiScaler\              Companion modules (DLSS Enabler, DLSSG-to-FSR3,
                            FidelityFX, XeSS, Smooth Motion, Streamline,
                            native RTX 20/30 frame generation unlocker)
+  OptiScaler\dlssg_sm86\dlssg_sm86\sr\ and rr\
+                           RTX 20/30 DLSS Super Resolution / Ray Reconstruction
+                           acceleration files (~186 MB). They do nothing until
+                           you pick "DLSS SR Acceleration" or "DLSS RR
+                           Acceleration" in the OptiScaler menu (DLSS
+                           Multi-Frame Generation section). Other GPUs can
+                           leave them out.
   REPatch\                 Optional: patched REFramework for Capcom / RE Engine
                            games (see REPatch\README.txt)
   Licenses\                Third-party licenses and disclaimer

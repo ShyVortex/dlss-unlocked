@@ -36,6 +36,9 @@ Dll version/FidelityFX_v2_LICENSE.md
 Dll version/DirectX_LICENSE.txt
 Dll version/RenoDX_ATTRIBUTION.txt
 Dll version/streamline/
+# dlssg_for_sm86 release files (downloaded during CI / build; sr/rr alone are ~186 MB)
+Dll version/dlssg_sm86/
+Dll version/dlssg_sm86_srrr/
 temp_streamline/
 DLLSG mod/DisableNvidiaSignatureChecks.reg
 DLLSG mod/RestoreNvidiaSignatureChecks.reg

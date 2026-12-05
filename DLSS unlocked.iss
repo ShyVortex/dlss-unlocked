@@ -55,6 +55,7 @@ Name: mainfiles/asiversion; Description: Install as ASI plugin (in plugins/ fold
 
 Name: core; Description: Install OptiScaler-NR-PreSR-MFG core, upscaler and neural rendering components; Flags: fixed; Types: full custom
 Name: streamline; Description: "NVIDIA Streamline 2.14.16 (recommended for DLSS 5 & MFG)"; Types: full custom; Flags: checkablealone
+Name: sm86srrr; Description: "RTX 20/30 DLSS Super Resolution / Ray Reconstruction acceleration files (~186 MB, pick a mode in the OptiScaler menu)"
 Name: optional; Description: Install optional troubleshooting files; Types: custom
 Name: optional/regentries; Description: Signature check override registry scripts; Types: custom
 Name: optional/fgdebug; Description: Debug INI configuration for DLSSG-to-FSR3; Types: custom
@@ -117,6 +118,9 @@ Source: "REPatch\dinput8.dll"; DestDir: "{app}"; Flags: ignoreversion overwriter
 
 ; Native Turing/Ampere MFG unlocker ({app}\OptiScaler\dlssg_sm86)
 Source: "Dll version\dlssg_sm86\*"; DestDir: "{app}\OptiScaler\dlssg_sm86"; Flags: ignoreversion overwritereadonly recursesubdirs skipifsourcedoesntexist; Components: core
+; Optional RTX 20/30 DLSS SR / RR acceleration files of dlssg_sm86 (sdli1995 0.4.3+): NVIDIA DLSS / DLSS-D snippets and INT8 kernels.
+; OptiScaler (v0.10.5+) offers DLSS SR / RR Acceleration in its menu only when these are present.
+Source: "Dll version\dlssg_sm86_srrr\*"; DestDir: "{app}\OptiScaler\dlssg_sm86\dlssg_sm86"; Flags: ignoreversion overwritereadonly recursesubdirs skipifsourcedoesntexist; Components: sm86srrr
 
 ; 3. NVIDIA Streamline ({app}\OptiScaler\streamline)
 Source: "Dll version\streamline\*"; DestDir: "{app}\OptiScaler\streamline"; Excludes: "development\*"; Flags: ignoreversion overwritereadonly recursesubdirs skipifsourcedoesntexist; Components: streamline

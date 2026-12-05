@@ -11,7 +11,7 @@ param(
     [string]$OriginalDlssnrUrl = "https://www.dropbox.com/scl/fi/77w2lo8dm7inwboafznos/nvngx_dlssnr_original.dll?rlkey=kuvg1yt7qi89kri3o4wyjhwgd&st=uwov3buy&dl=1",
     [string]$StreamlineDlssNrUrl = "https://files.catbox.moe/sckb7i.dll",
     [string]$DlssgSm86Source = "https://github.com/sdli1995/dlssg_for_sm86",
-    [string]$DlssgSm86ReleaseZipUrl = "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.2/dlssg-release-0.4.2-x64.zip",
+    [string]$DlssgSm86ReleaseZipUrl = "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3/dlssg-release-0.4.3-x64.zip",
     [switch]$DownloadLatest = $false,
     [switch]$CreateStandaloneZip = $false
 )
@@ -327,6 +327,10 @@ $targetModularDir = Join-Path $DlssgSm86Dir "dlssg_sm86"
 $targetBackend = Join-Path $targetModularDir "backend\sm86_backend.dll"
 $targetKernels = Join-Path $targetModularDir "kernels\fg_kernels.dll"
 $targetRuntime = Join-Path $targetModularDir "runtime\nvngx_dlssg.dll"
+# RTX 20/30 DLSS SR / RR acceleration files (sdli1995 0.4.3+), staged apart for the optional installer component
+$DlssgSm86SrRrDir = Join-Path $DllVersionDir "dlssg_sm86_srrr"
+# Written once the SR / RR add-on was looked for in this release (found or not)
+$srrrMarker = Join-Path $DlssgSm86Dir ".srrr_staged"
 
 $hashFile = Join-Path $DlssgSm86Dir ".commit_sha"
 $sourceRepoFile = Join-Path $DlssgSm86Dir ".source_repo"
@@ -360,14 +364,15 @@ if (-not $isLocalSource) {
         } catch {}
     }
 } else {
-    $remoteHash = "local-0.4.2"
+    $remoteHash = "local-0.4.3"
 }
 
 $filesExist = (Test-Path $targetDlssgDll) -and
               (Test-Path $targetDlssgIni) -and
               (Test-Path $targetBackend) -and
               (Test-Path $targetKernels) -and
-              (Test-Path $targetRuntime)
+              (Test-Path $targetRuntime) -and
+              (Test-Path $srrrMarker)
 
 $needsDownload = (-not $filesExist) -or
                  ($remoteHash -and ($localHash -ne $remoteHash)) -or
@@ -451,6 +456,10 @@ if ($needsDownload) {
                 }
             }
         }
+
+        # RTX 20/30 DLSS SR / RR acceleration files, each checked against the release manifest.json
+        & (Join-Path $PSScriptRoot "tools\Stage-DlssgSm86SrRr.ps1") -ReleaseRoot $sourceDir -Destination $DlssgSm86SrRrDir
+        Set-Content -Path $srrrMarker -Value "checked" -Encoding ASCII
 
         # Explicitly ensure excluded modules are not bundled
         $excludedModules = @("sr", "xefg")
@@ -622,6 +631,14 @@ if ($CreateStandaloneZip) {
         if (Test-Path $destDlssgSm86) { Remove-Item -Path $destDlssgSm86 -Recurse -Force }
         Copy-Item -Path "$DllVersionDir\dlssg_sm86" -Destination $optiScalerSubDir -Recurse -Force
         Write-Host "  dlssg_sm86 -> $destDlssgSm86" -ForegroundColor Gray
+    }
+
+    # RTX 20/30 DLSS SR / RR acceleration files (sdli1995 0.4.3+), when the release had them
+    if (Test-Path "$DllVersionDir\dlssg_sm86_srrr") {
+        $destSrRr = Join-Path $optiScalerSubDir "dlssg_sm86\dlssg_sm86"
+        New-Item -ItemType Directory -Path $destSrRr -Force | Out-Null
+        Copy-Item -Path "$DllVersionDir\dlssg_sm86_srrr\*" -Destination $destSrRr -Recurse -Force
+        Write-Host "  dlssg_sm86 SR / RR add-on -> $destSrRr" -ForegroundColor Gray
     }
 
     # 3. Licenses folder
