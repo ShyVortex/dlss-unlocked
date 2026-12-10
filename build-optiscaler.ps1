@@ -11,7 +11,7 @@ param(
     [string]$OriginalDlssnrUrl = "https://www.dropbox.com/scl/fi/77w2lo8dm7inwboafznos/nvngx_dlssnr_original.dll?rlkey=kuvg1yt7qi89kri3o4wyjhwgd&st=uwov3buy&dl=1",
     [string]$StreamlineDlssNrUrl = "https://files.catbox.moe/sckb7i.dll",
     [string]$DlssgSm86Source = "https://github.com/sdli1995/dlssg_for_sm86",
-    [string]$DlssgSm86ReleaseZipUrl = "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3/dlssg-release-0.4.3-x64.zip",
+    [string]$DlssgSm86ReleaseZipUrl = "https://github.com/sdli1995/dlssg_for_sm86/releases/download/0.4.3-bugfix2/dlssg-release-0.4.3-bugfix2-x64.zip",
     [switch]$DownloadLatest = $false,
     [switch]$CreateStandaloneZip = $false
 )
@@ -364,7 +364,7 @@ if (-not $isLocalSource) {
         } catch {}
     }
 } else {
-    $remoteHash = "local-0.4.3"
+    $remoteHash = "local-0.4.3-bugfix2"
 }
 
 $filesExist = (Test-Path $targetDlssgDll) -and
@@ -457,7 +457,8 @@ if ($needsDownload) {
             }
         }
 
-        # RTX 20/30 DLSS SR / RR acceleration files, each checked against the release manifest.json
+        # RTX 20/30 DLSS SR / RR acceleration files, each checked against the release manifest.json (or the pinned
+        # SHA-256 of a release without one)
         & (Join-Path $PSScriptRoot "tools\Stage-DlssgSm86SrRr.ps1") -ReleaseRoot $sourceDir -Destination $DlssgSm86SrRrDir
         Set-Content -Path $srrrMarker -Value "checked" -Encoding ASCII
 

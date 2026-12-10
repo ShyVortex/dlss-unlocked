@@ -971,7 +971,7 @@ jobs:
         }
 
         if (-not $zipUrl) {
-            $tagToUse = if ($releaseTag) { $releaseTag } else { "0.4.3" }
+            $tagToUse = if ($releaseTag) { $releaseTag } else { "0.4.3-bugfix2" }
             $zipUrl = "https://github.com/$repo/releases/download/$tagToUse/dlssg-release-$tagToUse-x64.zip"
         }
 
@@ -994,13 +994,13 @@ jobs:
       uses: actions/cache@v6
       id: cache-dlssg-sm86
       with:
-        # v5: also caches the RTX 20/30 SR / RR add-on (Dll version/dlssg_sm86_srrr, sdli1995 0.4.3+)
+        # v6: SR / RR also staged from releases without manifest.json (0.4.3-bugfix2). v5: also caches the RTX 20/30 SR / RR add-on (Dll version/dlssg_sm86_srrr, sdli1995 0.4.3+)
         path: |
           Dll version/dlssg_sm86
           Dll version/dlssg_sm86_srrr
-        key: dlssg-sm86-v5-${{ steps.dlssg-check.outputs.repo_key }}-${{ steps.dlssg-check.outputs.hash }}
+        key: dlssg-sm86-v6-${{ steps.dlssg-check.outputs.repo_key }}-${{ steps.dlssg-check.outputs.hash }}
         restore-keys: |
-          dlssg-sm86-v5-${{ steps.dlssg-check.outputs.repo_key }}-
+          dlssg-sm86-v6-${{ steps.dlssg-check.outputs.repo_key }}-
 
     - name: Download and bundle dlssg_sm86 (Turing/Ampere MFG unlocker)
       if: (matrix.build_type == 'nightly' && needs.check-versions.outputs.should_build_nightly == 'true') || (matrix.build_type == 'latest' && needs.check-versions.outputs.should_build_latest == 'true')
@@ -1122,7 +1122,8 @@ jobs:
             }
 
             # RTX 20/30 DLSS SR / RR acceleration files (sdli1995 0.4.3+): staged apart for the optional installer
-            # component and the standalone zip, each checked against the release manifest.json
+            # component and the standalone zip, each checked against the release manifest.json (or the pinned SHA-256
+            # of a release without one, tools\Stage-DlssgSm86SrRr.ps1)
             & .\tools\Stage-DlssgSm86SrRr.ps1 -ReleaseRoot $tempExtract -Destination "Dll version\dlssg_sm86_srrr"
             Set-Content -Path $srrrMarker -Value "checked" -Encoding ASCII
 
