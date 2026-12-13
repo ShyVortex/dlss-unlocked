@@ -1,7 +1,7 @@
 name: Build DLSS-Unlocked Installer
 
 on:
-  # Trigger on schedule to check for new OptiScaler_DLSSNR releases every 3 hours
+  # Trigger on schedule to check for new OptiScaler-NR-PreSR-MFG releases every 3 hours
   schedule:
     - cron: '0 */3 * * *'  # Run every 3 hours
 
@@ -16,7 +16,7 @@ on:
           - 'verify'
         default: 'release'
       optiscaler_version:
-        description: 'Specific OptiScaler_DLSSNR version to use (e.g., v0.2.0-dlssnr, nightly, latest, or leave empty for auto-detect both)'
+        description: 'Specific OptiScaler-NR-PreSR-MFG version to use (e.g., v0.2.0-dlssnr, nightly, latest, or leave empty for auto-detect both)'
         required: false
         default: ''
       tag_name:
@@ -89,7 +89,7 @@ jobs:
       with:
         fetch-depth: 0
 
-    - name: Check OptiScaler_DLSSNR versions and determine if build needed
+    - name: Check OptiScaler-NR-PreSR-MFG versions and determine if build needed
       id: version_check
       shell: powershell
       run: |
@@ -574,10 +574,10 @@ jobs:
         }
 
         if (-not $downloadUrl -or $downloadUrl.Trim() -eq "") {
-            throw "Could not determine download URL for OptiScaler_DLSSNR ($buildType)"
+            throw "Could not determine download URL for OptiScaler-NR-PreSR-MFG ($buildType)"
         }
 
-        Write-Host "Downloading OptiScaler_DLSSNR $buildType ($version) from: $downloadUrl"
+        Write-Host "Downloading OptiScaler-NR-PreSR-MFG $buildType ($version) from: $downloadUrl"
 
         # Create temp directory
         $tempDir = "$env:TEMP\optiscaler"
@@ -1204,7 +1204,7 @@ jobs:
         if ($customTag -and $customTag.Trim() -ne "") {
             $releaseTitle = "DLSS Unlocked ($displayType) - $effectiveTag"
         } else {
-            $releaseTitle = "DLSS Unlocked ($displayType) - OptiScaler_DLSSNR $optiVersion"
+            $releaseTitle = "DLSS Unlocked ($displayType) - OptiScaler-NR-PreSR-MFG $optiVersion"
         }
 
         # Determine flags
@@ -1316,7 +1316,7 @@ jobs:
             Copy-Item -Path $optiScalerDll.FullName -Destination "$manualZipDir\dxgi.dll" -Force
         }
 
-        # Copy OptiScaler_DLSSNR config and forwarder
+        # Copy OptiScaler-NR-PreSR-MFG config and forwarder
         if (Test-Path "Dll version\OptiScaler.ini") {
             Copy-Item -Path "Dll version\OptiScaler.ini" -Destination "$manualZipDir\OptiScaler.ini" -Force
             Write-Host "Copied configured OptiScaler.ini to standalone archive root"
@@ -1462,7 +1462,7 @@ jobs:
             Pop-Location
         }
 
-        Write-Host "Created OptiScaler_DLSSNR monolithic standalone zip: $zipOutputPath"
+        Write-Host "Created OptiScaler-NR-PreSR-MFG monolithic standalone zip: $zipOutputPath"
         Get-Item $fullZipOutputPath | Format-List Name, Length
 
         # Core package: only the main files (dxgi.dll + OptiScaler.ini), for users who
@@ -1637,7 +1637,7 @@ jobs:
           - **dlssg_for_sm86 (Dynamic MFG)** by SilyNoMeta: https://github.com/SilyNoMeta/dlssg_for_sm86
           - **NVSmooth30** by ItsAdeline (Smooth Motion unlocker for RTX 30 series): https://github.com/ItsAdeline/NVSmooth30
           - **DLSS Enabler** by Artur Graniszewski: https://github.com/artur-graniszewski/DLSS-Enabler
-          - **OptiScaler_DLSSNR** by Dagherbou: https://github.com/Dagherbou/OptiScaler_DLSSNR
+          - **OptiScaler-NR-PreSR-MFG** by Dagherbou: https://github.com/Dagherbou/OptiScaler-NR-PreSR-MFG
           - **OptiScaler**: https://github.com/optiscaler/OptiScaler
           - **REFramework (XeFG fork)** by onehoon: https://github.com/onehoon/REFramework
 
