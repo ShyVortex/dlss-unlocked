@@ -1204,7 +1204,7 @@ jobs:
         if ($customTag -and $customTag.Trim() -ne "") {
             $releaseTitle = "DLSS Unlocked ($displayType) - $effectiveTag"
         } else {
-            $releaseTitle = "DLSS Unlocked ($displayType) - OptiScaler-NR-PreSR-MFG $optiVersion"
+            $releaseTitle = "DLSS Unlocked ($displayType) - $optiVersion"
         }
 
         # Determine flags
