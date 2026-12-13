@@ -1,4 +1,4 @@
-# DLSS-Unlocked
+# DLSS Unlocked
 
 [![Build Installer](https://github.com/ShyVortex/dlss-unlocked/actions/workflows/build-installer.yml/badge.svg)](https://github.com/ShyVortex/dlss-unlocked/actions/workflows/build-installer.yml)
 
